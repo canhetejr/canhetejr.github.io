@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vértice — estudo de caso de SaaS multi-tenant</title>
+<meta name="description" content="Como o Vértice foi construído: apontamento, Kanban e indicadores com isolamento por organização no PostgreSQL, API MCP e operação contínua.">
+<link rel="canonical" href="https://canhete.tech/vertice/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://canhete.tech/vertice/">
+<meta property="og:title" content="Vértice — estudo de caso de SaaS multi-tenant">
+<meta property="og:description" content="Apontamento, Kanban e indicadores com isolamento por organização no banco, API MCP e operação contínua.">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/tera-simbolo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/editorial.css">
+</head>
+<body style="--acc:#d7f75b">
+<div class="shell">
+
+  <aside class="rail" aria-hidden="true">
+    <span class="tagv">Caso</span>
+    <span class="bar"></span>
+    <nav><a href="#contexto">Contexto</a>
+    <a href="#construido">Construído</a>
+    <a href="#decisoes">Decisões</a>
+    <a href="#estado">Estado</a>
+    <a href="#falar">Falar</a></nav>
+  </aside>
+
+  <main>
+    <div class="top">
+      <a class="back" href="/">← portfólio</a>
+      <span class="mark">Luiz Canhete · Maringá</span>
+    </div>
+
+    <p class="kicker">Caso · SaaS multi-tenant</p>
+    <h1>
+      <span class="linha">Vértice:</span>
+      <span class="linha fill">clareza para o</span>
+      <span class="linha outline">trabalho andar.</span>
+    </h1>
+
+    <div class="hero-sub">
+      <p>Produto da Tera para acompanhar trabalho de equipe: cada pessoa aponta o dia, o gestor vê o fluxo e a
+      diretoria vê o indicador. <b>O desafio não foi a tela — foi isolar cliente no banco e manter isso
+      verdadeiro a cada consulta.</b></p>
+      <div><a class="hero-cta" href="https://vertice.teralabs.cloud" target="_blank" rel="noopener">Ver o produto ↗</a>
+        <p class="seta" style="margin-top:14px;margin-bottom:0">Multi-tenant<br>Row-Level Security<br>API MCP</p></div>
+    </div>
+
+    <div class="fita" aria-hidden="true">
+      <span>produto <i>·</i> multi-tenant <i>·</i> postgresql <i>·</i> isolamento por organização <i>·</i>
+      kanban <i>·</i> apontamento <i>·</i> indicadores <i>·</i> api mcp <i>·</i>
+      produto <i>·</i> multi-tenant <i>·</i> postgresql <i>·</i> isolamento por organização <i>·</i>
+      kanban <i>·</i> apontamento <i>·</i> indicadores <i>·</i> api mcp <i>·</i></span>
+    </div>
+
+    <section class="sec" id="contexto">
+      <div class="sec-h"><span class="n">01</span><h2>O problema</h2></div>
+      <div class="ad">
+        <div class="ruim">
+          <h3>A situação comum</h3>
+          <ul>
+            <li>O que foi feito na semana está na cabeça de quem fez</li>
+            <li>Cada equipe acompanha o trabalho numa ferramenta diferente</li>
+            <li>O indicador que a diretoria vê não é o mesmo do dia a dia</li>
+            <li>Mais de um cliente no mesmo software exige separar dado de verdade</li>
+          </ul>
+        </div>
+        <div class="bom">
+          <h3>O que o Vértice faz</h3>
+          <ul>
+            <li>Apontamento por pessoa, ligado a projeto e período</li>
+            <li>Kanban com responsável, cronômetro e formulário de demanda</li>
+            <li>Indicador que nasce do mesmo registro usado no dia</li>
+            <li>Isolamento por organização aplicado no banco, não na tela</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="construido">
+      <div class="sec-h"><span class="n">02</span><h2>O que foi construído</h2></div>
+      <div class="of">
+        <div class="item">
+          <span class="num">01</span>
+          <div>
+            <h3>Registro do dia</h3>
+            <p>Apontamento com contexto de projeto e período, sem reconstruir a semana na sexta-feira.</p>
+          </div>
+        </div>
+        <div class="item">
+          <span class="num">02</span>
+          <div>
+            <h3>Fluxo visível</h3>
+            <p>Kanban com colunas por etapa, responsáveis, cronômetro e formulário para a demanda chegar com
+            informação em vez de áudio no WhatsApp.</p>
+          </div>
+        </div>
+        <div class="item">
+          <span class="num">03</span>
+          <div>
+            <h3>Indicadores</h3>
+            <p>Painéis e relatórios por equipe e por período, calculados do mesmo dado operacional.</p>
+          </div>
+        </div>
+        <div class="item">
+          <span class="num">04</span>
+          <div>
+            <h3>Integração por API</h3>
+            <p>API MCP para agentes e sistemas externos consultarem e registrarem sem depender da interface.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="decisoes">
+      <div class="sec-h"><span class="n">03</span><h2>Decisões técnicas</h2></div>
+      <div class="casos">
+        <div class="caso">
+          <b>Isolamento</b>
+          <strong>Row-Level Security no PostgreSQL</strong>
+          <span>A separação entre clientes vive na política do banco. Erro de consulta não vira vazamento de dado
+          de outra organização.</span>
+        </div>
+        <div class="caso">
+          <b>Aplicação</b>
+          <strong>TypeScript de ponta a ponta</strong>
+          <span>Modelo de dados, regra de negócio e interface no mesmo tipo, para o erro aparecer antes de
+          chegar ao cliente.</span>
+        </div>
+        <div class="caso">
+          <b>Integração</b>
+          <strong>API MCP em vez de planilha</strong>
+          <span>Quem precisa do dado integra por API — inclusive agentes de IA — sem exportar e reimportar
+          arquivo.</span>
+        </div>
+        <div class="caso">
+          <b>Operação</b>
+          <strong>Produto mantido, não entregue</strong>
+          <span>Backup, migração e correção rodando em ciclo, com versionamento e ambiente separado para
+          teste.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="estado">
+      <div class="sec-h"><span class="n">04</span><h2>Estado atual</h2></div>
+      <div class="nao">
+        <div><b>Rodando</b><span>Produto em operação como parte da Tera, com site próprio em
+        vertice.teralabs.cloud.</span></div>
+        <div><b>Evolução</b><span>Correções e novas funções entram em ciclo contínuo, com o banco migrado por
+        versão.</span></div>
+        <div><b>Escopo</b><span>É produto da Tera: quem quer usar contrata o produto; quem quer algo no mesmo
+        formato contrata o serviço de construir.</span></div>
+      </div>
+    </section>
+
+    <section class="cta" id="falar">
+      <h2>Precisa de um sistema assim <em>para o seu negócio?</em></h2>
+      <p>Multi-tenant, permissão por organização e indicador que nasce do dia a dia. Me conta o cenário e eu
+      digo o que dá para reaproveitar do que já existe.</p>
+      <div class="btns">
+        <a class="btn" href="https://canhete.com.br" target="_blank" rel="noopener">Falar sobre meu projeto ↗</a>
+        <a class="btn ghost" href="https://vertice.teralabs.cloud" target="_blank" rel="noopener">Ver o Vértice ↗</a>
+      </div>
+    </section>
+
+    <nav class="nav">
+      <a href="/automacao-ia/">Automatizo sua empresa</a>
+      <a href="/aprendizagem/">Coloco seu curso no ar</a>
+      <a href="/agente-whatsapp/">Atendo seu WhatsApp</a>
+      <a href="/dashboard-qualidade/">Construo o painel</a>
+      <a href="/pagecheck/">Pagecheck</a>
+      <a href="/vertice/" aria-current="page">Caso · Vértice</a>
+    </nav>
+
+    <div class="assinatura">
+      <span>© 2026 Luiz Fernando Canhete Junior · Maringá, PR</span>
+      <span><a href="/">canhete.tech</a></span>
+    </div>
+  </main>
+
+</div>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Vértice — estudo de caso de um SaaS multi-tenant",
+  "description": "Apontamento, Kanban e indicadores com isolamento por organização no PostgreSQL, API MCP e operação contínua.",
+  "author": {"@type": "Person", "name": "Luiz Fernando Canhete Junior", "url": "https://canhete.tech/"},
+  "url": "https://canhete.tech/vertice/",
+  "inLanguage": "pt-BR"
+}
+</script>
+</body>
+</html>
